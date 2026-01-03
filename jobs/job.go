@@ -14,4 +14,5 @@ type Job struct {
 	Status  Status
 	Message string
 	Progress int64
+	Updates  chan Job
 }

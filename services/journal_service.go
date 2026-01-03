@@ -80,11 +80,15 @@ func ProcessJournal(jobID string) {
 
 func update(id string, status jobs.Status, msg string, prog int64) {
 	jobs.Store.Lock()
-	defer jobs.Store.Unlock()
-
-	if job, ok := jobs.Store.Data[id]; ok {
+	job, ok := jobs.Store.Data[id]
+	if ok {
 		job.Status = status
 		job.Message = msg
 		job.Progress = prog
+	}
+	jobs.Store.Unlock()
+
+	if ok {
+		job.Updates <- *job
 	}
 }
