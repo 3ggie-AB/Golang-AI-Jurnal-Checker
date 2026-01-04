@@ -62,6 +62,10 @@ func CheckJournal(c *fiber.Ctx) error {
 		Status:  jobs.Pending,
 		Message: "Menunggu proses...",
 		Progress: 20,
+		Input: jobs.JobInput{
+			FilePath: path,
+			FileType: "pdf",
+		},
 		Updates:  make(chan jobs.Job, 5),
 	}
 	jobs.Store.Unlock()

@@ -105,7 +105,7 @@ class UploadModal {
         const protocol = location.protocol === "https:" ? "wss" : "ws";
         const ws = new WebSocket(`${protocol}://${location.host}/ws/${jobID}`);
 
-        this.appendHistory("info", "Menghubungkan ke server...");
+        this.appendHistory("info", "Mencoba Upload File ke Server...");
 
         ws.onmessage = (e) => {
             let data;
@@ -130,7 +130,6 @@ class UploadModal {
                 this.backendMessage = data.message;
                 this.updateMessage();
                 this.updateState();
-                this.appendHistory("success", "Job selesai 🎉");
                 ws.close();
             }
 
@@ -139,7 +138,6 @@ class UploadModal {
                 this.backendMessage = data.message;
                 this.updateMessage();
                 this.updateState();
-                this.appendHistory("failed", "Job gagal ❌");
                 ws.close();
             }
         };
@@ -157,16 +155,19 @@ class UploadModal {
         const history = document.getElementById("history");
         if (!history) return;
 
-        const time = new Date().toLocaleTimeString();
+        // Convert simple markdown ke HTML
+        let htmlText = text
+            .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')   // bold
+            .replace(/-(.*)/g, '• $1')                 // list item
+            .replace(/\n/g, '<br>');                   // line break
 
         const div = document.createElement("div");
         div.className = `item ${type}`;
-        div.textContent = `[${time}] ${text}`;
+        div.innerHTML = `${htmlText}`;      // pake innerHTML biar bold & bullet muncul
 
         history.appendChild(div);
         history.scrollTop = history.scrollHeight;
     }
-
 
     updateMessage() {
         const content = this.contents[this.state];
@@ -174,7 +175,13 @@ class UploadModal {
 
         const msgEl = content.querySelector("[data-message]");
         if (msgEl) {
-            msgEl.textContent = this.backendMessage;
+            // Convert simple markdown ke HTML
+            let html = this.backendMessage
+                .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')    // bold
+                .replace(/-(.*)/g, '• $1')                  // list
+                .replace(/\n/g, '<br>');                    // line break
+
+            msgEl.innerHTML = html;
         }
     }
 
@@ -209,12 +216,14 @@ const overlay = document.getElementById("offcanvasOverlay");
 
 btn.addEventListener("click", () => {
     offcanvas.classList.add("open");
+    closeBtn.classList.add("show")
     overlay.classList.add("show");
 });
 
 [closeBtn, overlay].forEach(el => {
     el.addEventListener("click", () => {
         offcanvas.classList.remove("open");
+        closeBtn.classList.remove("show")
         overlay.classList.remove("show");
     });
 });
